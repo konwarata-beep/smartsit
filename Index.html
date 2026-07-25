@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="th"><head><base target="_top"><meta charset="UTF-8"><meta name="theme-color" content="#6d28d9"><title>SmartSit AR Coach</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
+<style>
+:root{--p:#6d28d9;--p2:#8b5cf6;--bg:#f7f5ff;--card:#fff;--text:#241b31;--muted:#756c82;--line:#e8e1f2;--good:#15803d;--warn:#b45309;--bad:#b91c1c}*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans Thai",system-ui,sans-serif;background:linear-gradient(180deg,#f4efff,#fbfbfd 45%);color:var(--text)}button,input,select{font:inherit}.app{max-width:1220px;margin:auto;padding:16px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.brand{display:flex;gap:12px;align-items:center}.logo{width:50px;height:50px;border-radius:17px;background:linear-gradient(135deg,var(--p),#c084fc);display:grid;place-items:center;font-size:25px;color:#fff}.brand h1{font-size:21px;margin:0}.brand p{margin:2px 0;color:var(--muted);font-size:13px}.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:12px}.screen{display:none}.screen.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 35px #3a265512}.form-card{max-width:900px;margin:22px auto;padding:24px}.intro{text-align:center}.intro h2{font-size:28px;margin:0 0 7px}.intro p{color:var(--muted);margin:0}.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}.mode-card{border:2px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;position:relative}.mode-card.active{border-color:var(--p);background:#f7f3ff;box-shadow:0 0 0 3px #8b5cf619}.mode-card input{position:absolute;opacity:0}.mode-card .emoji{font-size:35px}.mode-card h3{margin:8px 0 4px}.mode-card p{margin:0;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field label{display:block;font-size:13px;font-weight:800;margin-bottom:7px}.field input,.field select{width:100%;padding:12px 14px;border:1px solid #dcd4e8;border-radius:13px;background:#fff}.full{grid-column:1/-1}.hidden{display:none!important}.consent{display:flex;gap:10px;background:#f8f5ff;border-radius:14px;padding:12px;color:#5c526b;font-size:13px}.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:800;cursor:pointer}.btn-primary{background:linear-gradient(135deg,var(--p),var(--p2));color:white}.btn-light{background:#f1ecf8;color:#51455f}.btn-danger{background:#fee2e2;color:#991b1b}.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}.monitor-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,.75fr);gap:16px}.camera-card{position:relative;overflow:hidden;background:#0c0a11;min-height:540px}.camera-wrap{position:relative;min-height:540px;height:100%}.camera-wrap video,.camera-wrap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mirror{transform:scaleX(-1)}.live{position:absolute;top:14px;left:14px;background:#0d0b12c7;color:#fff;border-radius:999px;padding:8px 12px;font-size:12px}.live i{display:inline-block;width:8px;height:8px;background:#ef4444;border-radius:50%;margin-right:7px}.camera-message{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:min(92%,700px);background:#0d0b12ca;color:#fff;border-radius:15px;padding:12px;text-align:center;font-weight:800}.side{display:flex;flex-direction:column;gap:14px}.status-card,.control-card{padding:18px}.status-head{display:flex;gap:12px;align-items:center}.status-icon{font-size:38px}.status-title{font-size:22px;font-weight:900}.status-desc{font-size:13px;color:var(--muted)}.meter{height:11px;background:#eee8f5;border-radius:999px;overflow:hidden;margin:14px 0}.meter div{height:100%;background:linear-gradient(90deg,#a78bfa,#6d28d9);width:0}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:#faf8fd;border-radius:13px;padding:11px}.metric b{font-size:22px;display:block}.metric span{font-size:12px;color:var(--muted)}.issue-list{display:flex;flex-direction:column;gap:7px;margin-top:11px}.issue{display:flex;justify-content:space-between;background:#faf8fd;border-radius:11px;padding:9px;font-size:13px}.note{font-size:12px;color:var(--muted);line-height:1.55}.summary-card{max-width:950px;margin:20px auto;padding:22px}.summary-header{text-align:center}.score-circle{width:130px;height:130px;border-radius:50%;margin:16px auto;display:grid;place-items:center;background:conic-gradient(var(--p) 0deg,#ede9f5 0);position:relative}.score-circle:before{content:"";position:absolute;width:100px;height:100px;background:#fff;border-radius:50%}.score-number{position:relative;font-size:34px;font-weight:900}.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}.summary-box{text-align:center;background:#faf8fd;border-radius:15px;padding:14px}.summary-box b{display:block;font-size:23px}.chart-wrap{height:250px;margin-top:20px}.history-row{display:grid;grid-template-columns:1.2fr .6fr .7fr 1fr;gap:8px;padding:10px;border-bottom:1px solid var(--line);font-size:13px}.toast{position:fixed;right:18px;bottom:18px;background:#201a2b;color:#fff;border-radius:14px;padding:13px 16px;display:none;z-index:99}.loading{position:fixed;inset:0;background:#ffffffdf;display:none;place-items:center;z-index:100;text-align:center}.spinner{width:45px;height:45px;border:5px solid #e9e2f4;border-top-color:var(--p);border-radius:50%;animation:spin 1s linear infinite;margin:auto auto 10px}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:880px){.monitor-layout{grid-template-columns:1fr}.camera-card,.camera-wrap{min-height:55vh}.side{display:grid;grid-template-columns:1fr 1fr}}@media(max-width:650px){.app{padding:10px}.mode-grid,.grid,.side{grid-template-columns:1fr}.form-card{padding:17px;margin:8px auto}.camera-card,.camera-wrap{min-height:58vh}.pill{display:none}.summary-grid{grid-template-columns:1fr 1fr}.history-row{grid-template-columns:1fr 1fr}.actions .btn{flex:1}}
+
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nav-btn{border:1px solid var(--line);background:#fff;color:#51455f;border-radius:12px;padding:9px 13px;font-weight:800;cursor:pointer}.nav-btn:hover{border-color:#bda8e5;background:#f8f5ff}.report-shell{display:flex;flex-direction:column;gap:15px}.report-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.report-head h2{margin:0}.report-head p{margin:4px 0 0;color:var(--muted)}.report-filter{padding:18px}.report-filter-grid{display:grid;grid-template-columns:repeat(5,minmax(140px,1fr));gap:11px}.report-filter .field input,.report-filter .field select{padding:10px 12px}.report-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:11px}.report-kpi{padding:16px}.report-kpi b{display:block;font-size:25px;margin-bottom:4px}.report-kpi span{font-size:12px;color:var(--muted)}.report-charts{display:grid;grid-template-columns:1.6fr 1fr;gap:15px}.report-chart-card{padding:18px}.report-chart-card h3{margin:0 0 4px}.report-chart-card p{margin:0 0 12px;color:var(--muted);font-size:12px}.report-chart-box{height:280px}.report-table-card{padding:0;overflow:hidden}.report-table-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:17px 18px;border-bottom:1px solid var(--line)}.report-table-head h3{margin:0}.table-scroll{overflow:auto}.report-table{width:100%;border-collapse:collapse;min-width:980px}.report-table th,.report-table td{padding:12px 11px;border-bottom:1px solid var(--line);text-align:left;font-size:12px;vertical-align:top}.report-table th{background:#f8f5ff;color:#574b66;position:sticky;top:0;z-index:1}.report-table tr:hover td{background:#fcfbfe}.mode-badge{display:inline-flex;align-items:center;border-radius:999px;padding:5px 8px;font-weight:800;font-size:11px}.mode-personal{background:#ede9fe;color:#5b21b6}.mode-classroom{background:#dbeafe;color:#1d4ed8}.score-badge{display:inline-block;min-width:42px;text-align:center;border-radius:9px;padding:5px 7px;font-weight:900}.score-high{background:#dcfce7;color:#166534}.score-mid{background:#fef3c7;color:#92400e}.score-low{background:#fee2e2;color:#991b1b}.empty-report{text-align:center;color:var(--muted);padding:35px}.report-note{padding:12px 15px;background:#faf8fd;border-radius:13px;color:var(--muted);font-size:12px}.summary-detail{margin-top:15px;padding:14px;background:#faf8fd;border-radius:15px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.summary-detail div{font-size:13px}.summary-detail b{display:block;font-size:16px;margin-bottom:3px}
+@media(max-width:1050px){.report-filter-grid{grid-template-columns:repeat(3,1fr)}.report-kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.topbar{align-items:flex-start}.top-actions{justify-content:flex-end}.report-head{flex-direction:column}.report-filter-grid,.report-charts{grid-template-columns:1fr}.report-kpis{grid-template-columns:1fr 1fr}.summary-detail{grid-template-columns:1fr}.report-chart-box{height:240px}}
+@media print{body{background:#fff}.topbar,.report-filter,.report-head .actions,.toast,.loading{display:none!important}.app{max-width:none;padding:0}.report-shell{gap:10px}.card{box-shadow:none}.report-table-card{overflow:visible}.table-scroll{overflow:visible}.report-table{min-width:0}.report-table th,.report-table td{font-size:9px;padding:6px}.report-chart-box{height:230px}.screen{display:none!important}#reportScreen{display:block!important}}
+
+</style></head><body>
+<div class="loading" id="loading"><div><div class="spinner"></div><b id="loadingText">กำลังเตรียมระบบ AI...</b></div></div><div class="toast" id="toast"></div>
+<div class="app"><header class="topbar"><div class="brand"><div class="logo">🧍</div><div><h1>SmartSit AR Coach</h1><p>ตรวจท่านั่งส่วนบุคคลและห้องเรียนด้วย AI</p></div></div><div class="top-actions"><button class="nav-btn" id="homeNavBtn" type="button">📷 เริ่มตรวจ</button><button class="nav-btn" id="reportNavBtn" type="button">📊 รายงานผล</button><div class="pill">🔒 ไม่บันทึกภาพหรือวิดีโอ</div></div></header>
+<section id="setupScreen" class="screen active"><div class="card form-card"><div class="intro"><h2>เลือกโหมดการตรวจ</h2><p>ใช้ได้ทั้งสำหรับตนเองและการทดลองกับนักเรียนหลายคน</p></div>
+<form id="userForm" onsubmit="return false;"><div class="mode-grid">
+<label class="mode-card active" data-mode="personal"><input type="radio" name="appMode" value="personal" checked><div class="emoji">🙋</div><h3>ตรวจส่วนบุคคล</h3><p>ตั้งค่าท่านั่งเฉพาะคน ตรวจละเอียด และสรุปประวัติรายบุคคล</p></label>
+<label class="mode-card" data-mode="classroom"><input type="radio" name="appMode" value="classroom"><div class="emoji">🏫</div><h3>ตรวจแบบห้องเรียน</h3><p>กล้องเดียวตรวจหลายคน แสดงจำนวนท่าดีและควรปรับแบบเรียลไทม์</p></label></div>
+<div class="grid">
+<div class="field"><label id="nameLabel">ชื่อหรือชื่อเล่น *</label><input id="name" required maxlength="80" placeholder="เช่น น้องมิน"></div>
+<div class="field"><label id="idLabel">รหัสผู้ใช้งาน *</label><input id="userId" required maxlength="40" placeholder="เช่น USER001"></div>
+<div class="field personal-field"><label>อายุ</label><input id="age" type="number" min="6" max="100" placeholder="12"></div>
+<div class="field personal-field"><label>กลุ่มผู้ใช้</label><select id="role"><option>นักเรียน</option><option>นักศึกษา</option><option>บุคลากรสำนักงาน</option><option>ผู้ทำงานที่บ้าน</option><option>เกมเมอร์</option><option>บุคคลทั่วไป</option></select></div>
+<div class="field"><label>กิจกรรม</label><select id="activityMode"><option>นั่งเรียน</option><option>อ่านหนังสือ</option><option>ทำงานหน้าคอมพิวเตอร์</option><option>ประชุมออนไลน์</option><option>เล่นเกม</option><option>ใช้งานทั่วไป</option></select></div>
+<div class="field"><label>กล้อง</label><select id="cameraFacing"><option value="user">กล้องหน้า</option><option value="environment">กล้องหลัง</option></select></div>
+<div class="field classroom-field hidden"><label>โรงเรียน/สถานที่ *</label><input id="organization" maxlength="100" placeholder="เช่น โรงเรียนตัวอย่าง"></div>
+<div class="field classroom-field hidden"><label>ชั้น/ห้อง *</label><input id="className" maxlength="60" placeholder="เช่น ป.6/1"></div>
+<div class="field classroom-field hidden"><label>จำนวนนักเรียนที่คาดว่าจะอยู่ในภาพ</label><input id="expectedPeople" type="number" min="1" max="40" value="4"></div>
+<div class="full consent"><input id="consent" type="checkbox" required><span>ยินยอมให้ใช้กล้องเพื่อวิเคราะห์ท่าทางแบบเรียลไทม์ โดยไม่บันทึกภาพหรือวิดีโอ และการทดลองกับนักเรียนควรได้รับความยินยอมจากโรงเรียน/ผู้ปกครองตามความเหมาะสม</span></div>
+</div><div class="actions"><button class="btn btn-light" id="setupReportBtn" type="button">ดูรายงานผลย้อนหลัง</button><button class="btn btn-primary" id="startBtn" type="button">เปิดกล้องและเริ่มตรวจ</button></div></form></div></section>
+
+<section id="monitorScreen" class="screen"><div class="monitor-layout"><div class="card camera-card"><div class="camera-wrap"><video id="video" playsinline muted></video><canvas id="canvas"></canvas><div class="live"><i></i><span id="liveLabel">LIVE PERSONAL AI</span></div><div class="camera-message" id="cameraMessage">จัดตำแหน่งกล้องให้เห็นร่างกายชัดเจน</div></div></div>
+<aside class="side"><div class="card status-card"><div class="status-head"><div class="status-icon" id="statusIcon">⏳</div><div><div class="status-title" id="statusTitle">กำลังเตรียม</div><div class="status-desc" id="statusDesc">กรุณารอสักครู่</div></div></div><div class="meter"><div id="scoreBar"></div></div>
+<div class="metrics"><div class="metric"><b id="liveScore">0</b><span>คะแนนปัจจุบัน</span></div><div class="metric"><b id="sessionTime">00:00</b><span>เวลาที่ตรวจ</span></div><div class="metric"><b id="metricA">0</b><span id="metricALabel">เวลาท่าดี</span></div><div class="metric"><b id="metricB">0</b><span id="metricBLabel">แจ้งเตือน</span></div></div>
+<div class="issue-list"><div class="issue"><span id="issue1Label">คอยื่น/ก้มหน้า</span><b id="issue1">–</b></div><div class="issue"><span id="issue2Label">ลำตัวค่อม</span><b id="issue2">–</b></div><div class="issue"><span id="issue3Label">ไหล่เอียง</span><b id="issue3">–</b></div></div></div>
+<div class="card control-card"><h3 id="controlTitle">ตั้งค่าท่ามาตรฐาน</h3><p class="note" id="controlText">นั่งในท่าที่ถูกต้อง แล้วกดบันทึกท่ามาตรฐาน</p><div class="actions"><button class="btn btn-primary" id="calibrateBtn">บันทึกท่ามาตรฐาน</button><button class="btn btn-light" id="switchCameraBtn">สลับกล้อง</button><button class="btn btn-danger" id="stopBtn">สิ้นสุดและบันทึก</button></div></div>
+<div class="card control-card note" id="privacyNote">ภาพจากกล้องประมวลผลในอุปกรณ์และไม่ถูกบันทึก รุ่นห้องเรียนใช้หมายเลขชั่วคราว P1, P2 โดยไม่ระบุตัวบุคคล</div></aside></div></section>
+
+<section id="summaryScreen" class="screen"><div class="card summary-card"><div class="summary-header"><h2 id="summaryTitle">สรุปผลการตรวจ</h2><p id="summaryName"></p><div class="score-circle" id="scoreCircle"><div class="score-number" id="finalScore">0</div></div><h3 id="finalMessage"></h3></div><div class="summary-grid"><div class="summary-box"><b id="sumTotal">0 นาที</b><span>เวลาทั้งหมด</span></div><div class="summary-box"><b id="sumGood">0 นาที</b><span id="sumGoodLabel">ท่าดี</span></div><div class="summary-box"><b id="sumBad">0 นาที</b><span id="sumBadLabel">ควรปรับ</span></div><div class="summary-box"><b id="sumAlerts">0</b><span id="sumAlertLabel">แจ้งเตือน</span></div></div><div class="summary-detail"><div><b id="summaryMainIssue">–</b><span>สิ่งที่พบเด่น</span></div><div><b id="summaryStarted">–</b><span>เริ่มตรวจ</span></div><div><b id="summaryEnded">–</b><span>สิ้นสุดการตรวจ</span></div></div><div class="chart-wrap"><canvas id="historyChart"></canvas></div><div id="history"></div><div class="actions"><button class="btn btn-light" id="backBtn">กลับหน้าหลัก</button><button class="btn btn-light" id="summaryReportBtn">ดูหน้ารายงานทั้งหมด</button><button class="btn btn-primary" id="restartBtn">เริ่มตรวจอีกครั้ง</button></div></div></section>
+
+<section id="reportScreen" class="screen">
+  <div class="report-shell">
+    <div class="report-head">
+      <div><h2>รายงานผลการตรวจจับ</h2><p>ดูผลย้อนหลังทั้งโหมดส่วนบุคคลและโหมดห้องเรียนจากข้อมูลที่บันทึกใน Google Sheets</p></div>
+      <div class="actions"><button class="btn btn-light" id="printReportBtn" type="button">พิมพ์รายงาน</button><button class="btn btn-primary" id="exportReportBtn" type="button">ส่งออก CSV</button></div>
+    </div>
+
+    <div class="card report-filter">
+      <div class="report-filter-grid">
+        <div class="field"><label>รหัสผู้ใช้งาน/รหัสครู *</label><input id="reportUserId" maxlength="40" placeholder="กรอกรหัสเดียวกับตอนตรวจ"></div>
+        <div class="field"><label>โหมด</label><select id="reportMode"><option value="all">ทั้งหมด</option><option value="personal">ส่วนบุคคล</option><option value="classroom">ห้องเรียน</option></select></div>
+        <div class="field"><label>โรงเรียน/สถานที่</label><input id="reportOrganization" maxlength="100" placeholder="ใช้กรองโหมดห้องเรียน"></div>
+        <div class="field"><label>ชั้น/ห้อง</label><input id="reportClassName" maxlength="60" placeholder="เช่น ป.6/1"></div>
+        <div class="field"><label>ตั้งแต่วันที่</label><input id="reportDateFrom" type="date"></div>
+        <div class="field"><label>ถึงวันที่</label><input id="reportDateTo" type="date"></div>
+      </div>
+      <div class="actions"><button class="btn btn-light" id="resetReportBtn" type="button">ล้างตัวกรอง</button><button class="btn btn-primary" id="loadReportBtn" type="button">แสดงรายงาน</button></div>
+      <div class="report-note">ระบบแสดงรายงานเฉพาะรหัสที่ระบุ เพื่อไม่เปิดข้อมูลทั้งหมดแก่ผู้ใช้งานทั่วไป และไม่มีภาพหรือวิดีโอในรายงาน</div>
+    </div>
+
+    <div class="report-kpis">
+      <div class="card report-kpi"><b id="reportSessions">0</b><span>ครั้งที่ตรวจ</span></div>
+      <div class="card report-kpi"><b id="reportAvgScore">0</b><span>คะแนนเฉลี่ย</span></div>
+      <div class="card report-kpi"><b id="reportTotalTime">0 นาที</b><span>เวลาตรวจรวม</span></div>
+      <div class="card report-kpi"><b id="reportGoodRate">0%</b><span id="reportGoodLabel">อัตราท่าดี</span></div>
+      <div class="card report-kpi"><b id="reportAttention">0</b><span>แจ้งเตือน/พบควรปรับ</span></div>
+      <div class="card report-kpi"><b id="reportLatest">–</b><span>ตรวจล่าสุด</span></div>
+    </div>
+
+    <div class="report-charts">
+      <div class="card report-chart-card"><h3>แนวโน้มคะแนน</h3><p>แสดงคะแนนแต่ละครั้งตามลำดับเวลา</p><div class="report-chart-box"><canvas id="reportScoreChart"></canvas></div></div>
+      <div class="card report-chart-card"><h3 id="reportStatusTitle">สัดส่วนผลการตรวจ</h3><p id="reportStatusDesc">เปรียบเทียบท่าดีและท่าที่ควรปรับ</p><div class="report-chart-box"><canvas id="reportStatusChart"></canvas></div></div>
+    </div>
+
+    <div class="card report-table-card">
+      <div class="report-table-head"><div><h3>รายละเอียดการตรวจจับ</h3><span class="note" id="reportResultCount">ยังไม่ได้โหลดข้อมูล</span></div></div>
+      <div class="table-scroll"><table class="report-table"><thead><tr><th>วันที่–เวลา</th><th>โหมด</th><th>ผู้ใช้/สถานที่</th><th>กิจกรรม/ชั้น</th><th>ระยะเวลา</th><th>คะแนน</th><th>ผลท่าดี</th><th>ผลควรปรับ</th><th>แจ้งเตือน</th><th>รายละเอียด</th></tr></thead><tbody id="reportTableBody"><tr><td colspan="10" class="empty-report">กรอกรหัสแล้วกด “แสดงรายงาน”</td></tr></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const MAX_CLASSROOM_POSES = 6;
+
+let detector = null;
+let stream = null;
+let animationId = null;
+let inferenceBusy = false;
+let lastInferenceAt = 0;
+let chart = null;
+let reportScoreChart = null;
+let reportStatusChart = null;
+let reportRows = [];
+let appMode = 'personal';
+let facingMode = 'user';
+let user = {};
+let baseline = null;
+let latestPersonalMetrics = null;
+let startedAt = null;
+let lastTick = 0;
+let badSince = null;
+let lastAlertAt = 0;
+let consecutiveAiErrors = 0;
+
+let config = {
+  forwardHeadThreshold: 0.12,
+  slouchThreshold: 0.12,
+  shoulderTiltThreshold: 0.08,
+  alertDelaySeconds: 8,
+  minVisibility: 0.35,
+  classroomBadRatioAlert: 0.35,
+  maxClassroomPoses: MAX_CLASSROOM_POSES
+};
+
+let stats = resetStats();
+
+const CONNECTIONS = [
+  ['nose', 'left_eye'], ['nose', 'right_eye'],
+  ['left_eye', 'left_ear'], ['right_eye', 'right_ear'],
+  ['left_shoulder', 'right_shoulder'],
+  ['left_shoulder', 'left_elbow'], ['left_elbow', 'left_wrist'],
+  ['right_shoulder', 'right_elbow'], ['right_elbow', 'right_wrist'],
+  ['left_shoulder', 'left_hip'], ['right_shoulder', 'right_hip'],
+  ['left_hip', 'right_hip'],
+  ['left_hip', 'left_knee'], ['right_hip', 'right_knee']
+];
+
+function resetStats() {
+  return {
+    totalSeconds: 0,
+    goodSeconds: 0,
+    badSeconds: 0,
+    unknownSeconds: 0,
+    alertCount: 0,
+    noPoseCount: 0,
+    issueFrames: { forward: 0, slouch: 0, shoulder: 0 },
+    detectedSum: 0,
+    detectedFrames: 0,
+    maxDetected: 0,
+    personObservations: 0,
+    goodPersonObservations: 0,
+    badPersonObservations: 0
+  };
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function loading(show, text = 'กำลังเตรียมระบบ AI...') {
+  $('loadingText').textContent = text;
+  $('loading').style.display = show ? 'grid' : 'none';
+}
+
+function toast(message, duration = 4500) {
+  const element = $('toast');
+  element.textContent = message;
+  element.style.display = 'block';
+  clearTimeout(element._timer);
+  element._timer = setTimeout(() => {
+    element.style.display = 'none';
+  }, duration);
+}
+
+function serverCall(name, ...args) {
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)[name](...args);
+  });
+}
+
+function loadClassicScript(url) {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[data-fallback-src="${url}"]`);
+    if (existing) {
+      existing.addEventListener('load', resolve, { once: true });
+      existing.addEventListener('error', reject, { once: true });
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = url;
+    script.async = true;
+    script.dataset.fallbackSrc = url;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error(`โหลดไฟล์ไม่สำเร็จ: ${url}`));
+    document.head.appendChild(script);
+  });
+}
+
+async function ensureAiLibraries() {
+  if (!window.tf) {
+    await loadClassicScript('https://unpkg.com/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
+  }
+  if (!window.poseDetection) {
+    await loadClassicScript('https://unpkg.com/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js');
+  }
+  if (!window.tf || !window.poseDetection) {
+    throw new Error('โหลดไลบรารี AI ไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตหรือเครือข่ายของโรงเรียน');
+  }
+}
+
+async function ensureDetector() {
+  await ensureAiLibraries();
+  await tf.ready();
+
+  if (tf.getBackend() !== 'webgl') {
+    try {
+      await tf.setBackend('webgl');
+      await tf.ready();
+    } catch (error) {
+      console.warn('WebGL ใช้ไม่ได้ ระบบจะใช้ backend ที่มีอยู่', error);
+    }
+  }
+
+  if (detector) return;
+
+  const detectorConfig = {
+    modelType: poseDetection.movenet.modelType.MULTIPOSE_LIGHTNING,
+    enableTracking: true,
+    trackerType: poseDetection.TrackerType.BoundingBox,
+    minPoseScore: 0.18,
+    multiPoseMaxDimension: 256
+  };
+
+  detector = await poseDetection.createDetector(
+    poseDetection.SupportedModels.MoveNet,
+    detectorConfig
+  );
+}
+
+async function init() {
+  try {
+    const loadedConfig = await serverCall('getAppConfig');
+    config = { ...config, ...loadedConfig };
+  } catch (error) {
+    console.warn('โหลดค่าตั้งต้นไม่ได้ ใช้ค่าในโปรแกรมแทน', error);
+  }
+
+  const saved = JSON.parse(localStorage.getItem('smartsitUser') || '{}');
+  ['name', 'userId', 'age', 'role', 'activityMode', 'organization', 'className', 'expectedPeople']
+    .forEach(key => {
+      if (saved[key] && $(key)) $(key).value = saved[key];
+    });
+  selectMode(saved.appMode || 'personal');
+  if (saved.userId) $('reportUserId').value = saved.userId;
+  if (saved.organization) $('reportOrganization').value = saved.organization;
+  if (saved.className) $('reportClassName').value = saved.className;
+}
+
+document.querySelectorAll('.mode-card').forEach(card => {
+  card.addEventListener('click', () => selectMode(card.dataset.mode));
+});
+
+$('homeNavBtn').addEventListener('click', () => {
+  if (stream) { toast('กรุณากด “สิ้นสุดและบันทึก” ก่อนออกจากหน้าตรวจ'); return; }
+  showScreen('setupScreen');
+});
+$('reportNavBtn').addEventListener('click', openReportScreen);
+$('setupReportBtn').addEventListener('click', openReportScreen);
+$('summaryReportBtn').addEventListener('click', openReportScreen);
+$('loadReportBtn').addEventListener('click', loadReport);
+$('resetReportBtn').addEventListener('click', resetReportFilters);
+$('exportReportBtn').addEventListener('click', exportReportCsv);
+$('printReportBtn').addEventListener('click', () => window.print());
+
+function selectMode(mode) {
+  appMode = mode;
+  document.querySelectorAll('.mode-card').forEach(card => {
+    card.classList.toggle('active', card.dataset.mode === mode);
+  });
+  document.querySelector(`input[name="appMode"][value="${mode}"]`).checked = true;
+  document.querySelectorAll('.personal-field').forEach(el => el.classList.toggle('hidden', mode !== 'personal'));
+  document.querySelectorAll('.classroom-field').forEach(el => el.classList.toggle('hidden', mode !== 'classroom'));
+  $('nameLabel').textContent = mode === 'personal' ? 'ชื่อหรือชื่อเล่น *' : 'ชื่อผู้ควบคุม/ครู *';
+  $('idLabel').textContent = mode === 'personal' ? 'รหัสผู้ใช้งาน *' : 'รหัสการทดลอง/ครู *';
+  $('organization').required = mode === 'classroom';
+  $('className').required = mode === 'classroom';
+  $('cameraFacing').value = mode === 'classroom' ? 'environment' : 'user';
+}
+
+async function handleStart(event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const form = $('userForm');
+  if (!form.reportValidity()) return;
+
+  user = {
+    appMode,
+    name: $('name').value.trim(),
+    userId: $('userId').value.trim(),
+    age: $('age').value,
+    role: $('role').value,
+    activityMode: $('activityMode').value,
+    organization: $('organization').value.trim(),
+    className: $('className').value.trim(),
+    expectedPeople: Number($('expectedPeople').value || 0)
+  };
+
+  facingMode = $('cameraFacing').value;
+  localStorage.setItem('smartsitUser', JSON.stringify(user));
+  await beginSession();
+}
+
+$('userForm').addEventListener('submit', handleStart);
+$('startBtn').addEventListener('click', handleStart);
+
+async function beginSession() {
+  loading(true, 'กำลังโหลด AI ครั้งแรกอาจใช้เวลา 10–30 วินาที...');
+  try {
+    await ensureDetector();
+    loading(true, 'กำลังเปิดกล้อง...');
+    await openCamera();
+
+    baseline = null;
+    latestPersonalMetrics = null;
+    stats = resetStats();
+    startedAt = new Date();
+    lastTick = performance.now();
+    badSince = null;
+    lastAlertAt = 0;
+    consecutiveAiErrors = 0;
+    configureMonitor();
+    showScreen('monitorScreen');
+    schedulePrediction();
+  } catch (error) {
+    console.error(error);
+    stopCamera();
+    toast(cameraError(error), 8000);
+    showScreen('setupScreen');
+  } finally {
+    loading(false);
+  }
+}
+
+function configureMonitor() {
+  const classroom = appMode === 'classroom';
+  $('liveLabel').textContent = classroom ? 'LIVE CLASSROOM AI' : 'LIVE PERSONAL AI';
+  $('calibrateBtn').classList.toggle('hidden', classroom);
+  $('controlTitle').textContent = classroom ? 'การตรวจแบบห้องเรียน' : 'ตั้งค่าท่ามาตรฐาน';
+  $('controlText').textContent = classroom
+    ? 'ตั้งกล้องให้เห็นนักเรียนช่วงศีรษะถึงสะโพก ระบบตรวจได้พร้อมกันสูงสุด 6 คนในรุ่นทดลอง'
+    : 'นั่งในท่าที่ถูกต้อง แล้วกดบันทึกท่ามาตรฐาน';
+  $('metricALabel').textContent = classroom ? 'จำนวนที่ตรวจพบ' : 'เวลาท่าดี';
+  $('metricBLabel').textContent = classroom ? 'ควรปรับ' : 'แจ้งเตือน';
+  $('issue1Label').textContent = classroom ? 'นั่งดี' : 'คอยื่น/ก้มหน้า';
+  $('issue2Label').textContent = classroom ? 'ควรปรับ' : 'ลำตัวเอียง/ค่อม';
+  $('issue3Label').textContent = classroom ? 'ตรวจไม่ชัด' : 'ไหล่เอียง';
+  $('cameraMessage').textContent = classroom
+    ? 'จัดกล้องให้เห็นนักเรียนหลายคนและลดการบังกัน'
+    : 'จัดตำแหน่งให้เห็นศีรษะ ไหล่ และสะโพก';
+  updateStatus(classroom ? 'classReady' : 'setup');
+}
+
+async function openCamera() {
+  stopCamera();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error('เบราว์เซอร์นี้ไม่รองรับการเปิดกล้อง กรุณาใช้ Chrome หรือ Edge รุ่นปัจจุบัน');
+  }
+
+  stream = await navigator.mediaDevices.getUserMedia({
+    video: {
+      facingMode: { ideal: facingMode },
+      width: { ideal: appMode === 'classroom' ? 1280 : 960 },
+      height: { ideal: appMode === 'classroom' ? 720 : 720 }
+    },
+    audio: false
+  });
+
+  const video = $('video');
+  video.srcObject = stream;
+  await video.play();
+
+  const mirrored = facingMode === 'user';
+  video.classList.toggle('mirror', mirrored);
+  $('canvas').classList.toggle('mirror', mirrored);
+}
+
+function stopCamera() {
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+  if (animationId) cancelAnimationFrame(animationId);
+  animationId = null;
+  inferenceBusy = false;
+}
+
+function cameraError(error) {
+  if (error && error.name === 'NotAllowedError') {
+    return 'กรุณาอนุญาตใช้กล้องที่ไอคอนรูปกล้องข้างแถบที่อยู่ แล้วเปิดลิงก์ /exec ใหม่';
+  }
+  if (error && error.name === 'NotFoundError') return 'ไม่พบกล้องในอุปกรณ์';
+  if (error && error.name === 'NotReadableError') return 'กล้องกำลังถูกโปรแกรมอื่นใช้งาน กรุณาปิดโปรแกรมกล้องหรือประชุมออนไลน์ก่อน';
+  return 'เปิดระบบไม่สำเร็จ: ' + (error && error.message ? error.message : String(error || 'ไม่ทราบสาเหตุ'));
+}
+
+function schedulePrediction() {
+  if (!stream) return;
+  animationId = requestAnimationFrame(predict);
+}
+
+async function predict(timestamp) {
+  if (!stream) return;
+
+  const video = $('video');
+  if (video.readyState < 2 || inferenceBusy || timestamp - lastInferenceAt < 100) {
+    schedulePrediction();
+    return;
+  }
+
+  inferenceBusy = true;
+  lastInferenceAt = timestamp;
+
+  try {
+    const poses = await detector.estimatePoses(video, {
+      maxPoses: appMode === 'classroom' ? MAX_CLASSROOM_POSES : 1,
+      flipHorizontal: false
+    });
+    consecutiveAiErrors = 0;
+    processResult(poses || [], $('canvas'));
+  } catch (error) {
+    consecutiveAiErrors++;
+    console.error('AI inference error', error);
+    if (consecutiveAiErrors === 3) {
+      toast('ระบบ AI สะดุดชั่วคราว กำลังลองใหม่...');
+    }
+    if (consecutiveAiErrors > 12) {
+      stopCamera();
+      toast('ระบบ AI ทำงานต่อไม่ได้ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่', 8000);
+      showScreen('setupScreen');
+    }
+  } finally {
+    inferenceBusy = false;
+    schedulePrediction();
+  }
+}
+
+function processResult(poses, canvas) {
+  const video = $('video');
+  if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+  }
+
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const visiblePoses = poses
+    .filter(pose => Number(pose.score || averageKeypointScore(pose)) >= 0.12)
+    .sort((a, b) => poseArea(b) - poseArea(a));
+
+  if (appMode === 'classroom') {
+    processClassroom(visiblePoses.slice(0, MAX_CLASSROOM_POSES), ctx, canvas);
+  } else {
+    processPersonal(visiblePoses[0], ctx, canvas);
+  }
+}
+
+function processPersonal(pose, ctx, canvas) {
+  if (!pose) {
+    latestPersonalMetrics = null;
+    tick('unknown');
+    stats.noPoseCount++;
+    updateStatus('unknown');
+    $('cameraMessage').textContent = 'ยังไม่พบร่างกาย ลองถอยกล้องให้เห็นตั้งแต่ศีรษะถึงสะโพก';
+    return;
+  }
+
+  const measured = metrics(pose, canvas);
+  latestPersonalMetrics = measured.valid ? measured : null;
+  const state = !baseline ? 'setup' : previewBad(measured) ? 'bad' : 'good';
+  drawPose(ctx, pose, state);
+
+  if (!measured.valid) {
+    tick('unknown');
+    updateStatus('unknown');
+    $('cameraMessage').textContent = 'จุดศีรษะ ไหล่ หรือสะโพกยังไม่ชัด ลองปรับมุมกล้อง';
+    return;
+  }
+
+  if (!baseline) {
+    tick('unknown');
+    updateStatus('setup');
+    $('cameraMessage').textContent = 'นั่งในท่าที่ถูกต้อง แล้วกด “บันทึกท่ามาตรฐาน”';
+    return;
+  }
+
+  const result = evaluatePersonal(measured);
+  tick(result.isBad ? 'bad' : 'good');
+  $('liveScore').textContent = result.score;
+  $('scoreBar').style.width = result.score + '%';
+  $('issue1').textContent = result.forward ? 'ควรปรับ' : 'ปกติ';
+  $('issue2').textContent = result.slouch ? 'ควรปรับ' : 'ปกติ';
+  $('issue3').textContent = result.shoulder ? 'ควรปรับ' : 'ปกติ';
+
+  if (result.isBad) {
+    updateStatus('bad', result.issues.join(' · '));
+    $('cameraMessage').textContent = 'คำแนะนำ: ' + result.issues.join(' และ ');
+  } else {
+    updateStatus('good');
+    $('cameraMessage').textContent = 'เยี่ยมมาก รักษาท่านั่งนี้ไว้';
+  }
+}
+
+function processClassroom(poses, ctx, canvas) {
+  let good = 0;
+  let bad = 0;
+  let unclear = 0;
+
+  poses.forEach((pose, index) => {
+    const measured = metrics(pose, canvas);
+    let state = 'unclear';
+
+    if (!measured.valid) {
+      unclear++;
+    } else {
+      const result = evaluateClassroom(measured);
+      state = result.isBad ? 'bad' : 'good';
+      if (result.isBad) bad++;
+      else good++;
+    }
+
+    drawPose(ctx, pose, state);
+    drawPersonLabel(ctx, pose, index + 1, state, canvas);
+  });
+
+  const detected = poses.length;
+  stats.detectedSum += detected;
+  stats.detectedFrames++;
+  stats.maxDetected = Math.max(stats.maxDetected, detected);
+  stats.personObservations += good + bad;
+  stats.goodPersonObservations += good;
+  stats.badPersonObservations += bad;
+
+  const known = good + bad;
+  const badRatio = known ? bad / known : 0;
+  tick(detected === 0 ? 'unknown' : badRatio > Number(config.classroomBadRatioAlert || 0.35) ? 'bad' : 'good');
+
+  const score = known ? Math.round((good / known) * 100) : 0;
+  $('liveScore').textContent = score;
+  $('scoreBar').style.width = score + '%';
+  $('metricA').textContent = detected;
+  $('metricB').textContent = bad;
+  $('issue1').textContent = good + ' คน';
+  $('issue2').textContent = bad + ' คน';
+  $('issue3').textContent = unclear + ' คน';
+
+  if (!detected) {
+    updateStatus('classUnknown');
+    $('cameraMessage').textContent = 'ยังไม่พบนักเรียนในภาพ';
+  } else if (badRatio > Number(config.classroomBadRatioAlert || 0.35)) {
+    updateStatus('classBad', `ควรปรับ ${bad} จาก ${known} คน`);
+    $('cameraMessage').textContent = `พบ ${detected} คน · นั่งดี ${good} · ควรปรับ ${bad}`;
+  } else {
+    updateStatus('classGood', `นั่งดี ${good} จาก ${known} คน`);
+    $('cameraMessage').textContent = `พบ ${detected} คน · ภาพรวมท่านั่งดี`;
+  }
+}
+
+function keypointMap(pose) {
+  const result = {};
+  (pose.keypoints || []).forEach(point => {
+    if (point && point.name) result[point.name] = point;
+  });
+  return result;
+}
+
+function visible(point, minimum) {
+  return !!point && Number(point.score || 0) >= minimum;
+}
+
+function normalizedPoint(point, canvas) {
+  return {
+    x: point.x / Math.max(1, canvas.width),
+    y: point.y / Math.max(1, canvas.height),
+    visibility: Number(point.score || 0)
+  };
+}
+
+function midpoint(a, b) {
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+
+function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function metrics(pose, canvas) {
+  const map = keypointMap(pose);
+  const minimum = Math.max(0.2, Math.min(0.65, Number(config.minVisibility || 0.35)));
+
+  const rawRequired = [map.nose, map.left_shoulder, map.right_shoulder, map.left_hip, map.right_hip];
+  const valid = rawRequired.every(point => visible(point, minimum));
+
+  if (!valid) return { valid: false };
+
+  const nose = normalizedPoint(map.nose, canvas);
+  const leftShoulder = normalizedPoint(map.left_shoulder, canvas);
+  const rightShoulder = normalizedPoint(map.right_shoulder, canvas);
+  const leftHip = normalizedPoint(map.left_hip, canvas);
+  const rightHip = normalizedPoint(map.right_hip, canvas);
+  const shoulderMid = midpoint(leftShoulder, rightShoulder);
+  const hipMid = midpoint(leftHip, rightHip);
+  const torsoHeight = Math.max(0.001, distance(shoulderMid, hipMid));
+
+  const visibleEars = [map.left_ear, map.right_ear]
+    .filter(point => visible(point, minimum * 0.8))
+    .map(point => normalizedPoint(point, canvas));
+  const headPoint = visibleEars.length === 2
+    ? midpoint(visibleEars[0], visibleEars[1])
+    : visibleEars[0] || nose;
+
+  return {
+    valid: true,
+    headHorizontal: (headPoint.x - shoulderMid.x) / torsoHeight,
+    headHeight: (shoulderMid.y - nose.y) / torsoHeight,
+    torsoLean: Math.abs(shoulderMid.x - hipMid.x) / torsoHeight,
+    shoulderTilt: Math.abs(leftShoulder.y - rightShoulder.y) / torsoHeight,
+    torsoHeight
+  };
+}
+
+function evaluatePersonal(measured) {
+  const headShift = Math.abs(measured.headHorizontal - baseline.headHorizontal);
+  const headDrop = baseline.headHeight - measured.headHeight;
+  const leanChange = Math.abs(measured.torsoLean - baseline.torsoLean);
+  const shoulderChange = Math.max(0, measured.shoulderTilt - baseline.shoulderTilt);
+
+  const forwardLimit = Math.max(0.10, Number(config.forwardHeadThreshold || 0.12));
+  const slouchLimit = Math.max(0.10, Number(config.slouchThreshold || 0.12));
+  const shoulderLimit = Math.max(0.06, Number(config.shoulderTiltThreshold || 0.08));
+
+  const forward = headShift > forwardLimit || headDrop > forwardLimit;
+  const slouch = leanChange > slouchLimit;
+  const shoulder = shoulderChange > shoulderLimit;
+
+  if (forward) stats.issueFrames.forward++;
+  if (slouch) stats.issueFrames.slouch++;
+  if (shoulder) stats.issueFrames.shoulder++;
+
+  const issues = [
+    forward && 'ยกศีรษะหรือดึงคอกลับเล็กน้อย',
+    slouch && 'จัดลำตัวให้อยู่กึ่งกลางมากขึ้น',
+    shoulder && 'ปรับระดับไหล่ให้ใกล้เคียงกัน'
+  ].filter(Boolean);
+
+  return {
+    forward,
+    slouch,
+    shoulder,
+    isBad: issues.length > 0,
+    issues,
+    score: Math.max(0, 100 - (forward ? 30 : 0) - (slouch ? 35 : 0) - (shoulder ? 20 : 0))
+  };
+}
+
+function evaluateClassroom(measured) {
+  const headLow = measured.headHeight < 0.48;
+  const torsoLean = measured.torsoLean > 0.24;
+  const shoulderTilt = measured.shoulderTilt > 0.16;
+  return {
+    forward: headLow,
+    slouch: torsoLean,
+    shoulder: shoulderTilt,
+    isBad: headLow || torsoLean || shoulderTilt
+  };
+}
+
+function previewBad(measured) {
+  if (!baseline || !measured.valid) return false;
+  const headShift = Math.abs(measured.headHorizontal - baseline.headHorizontal);
+  const headDrop = baseline.headHeight - measured.headHeight;
+  const leanChange = Math.abs(measured.torsoLean - baseline.torsoLean);
+  const shoulderChange = Math.max(0, measured.shoulderTilt - baseline.shoulderTilt);
+  return headShift > 0.10 || headDrop > 0.10 || leanChange > 0.10 || shoulderChange > 0.06;
+}
+
+function drawPose(ctx, pose, state) {
+  const color = state === 'good' ? '#22c55e' : state === 'bad' ? '#ef4444' : '#a78bfa';
+  const map = keypointMap(pose);
+  ctx.save();
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = color;
+
+  CONNECTIONS.forEach(([from, to]) => {
+    const a = map[from];
+    const b = map[to];
+    if (!visible(a, 0.22) || !visible(b, 0.22)) return;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  });
+
+  (pose.keypoints || []).forEach(point => {
+    if (!visible(point, 0.22)) return;
+    ctx.beginPath();
+    ctx.fillStyle = '#ffffff';
+    ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.fillStyle = color;
+    ctx.arc(point.x, point.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawPersonLabel(ctx, pose, number, state, canvas) {
+  const map = keypointMap(pose);
+  const anchor = map.nose || map.left_shoulder || map.right_shoulder;
+  if (!anchor) return;
+  const color = state === 'good' ? '#22c55e' : state === 'bad' ? '#ef4444' : '#a78bfa';
+  const x = Math.max(30, Math.min(canvas.width - 30, anchor.x));
+  const y = Math.max(32, anchor.y - 26);
+
+  ctx.save();
+  ctx.font = 'bold 20px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(15, 12, 20, 0.78)';
+  ctx.fillRect(x - 25, y - 16, 50, 32);
+  ctx.fillStyle = color;
+  ctx.fillText('P' + number, x, y);
+  ctx.restore();
+}
+
+function averageKeypointScore(pose) {
+  const points = pose.keypoints || [];
+  if (!points.length) return 0;
+  return points.reduce((sum, point) => sum + Number(point.score || 0), 0) / points.length;
+}
+
+function poseArea(pose) {
+  if (pose.box && pose.box.width && pose.box.height) return pose.box.width * pose.box.height;
+  const points = (pose.keypoints || []).filter(point => Number(point.score || 0) >= 0.2);
+  if (!points.length) return 0;
+  const xs = points.map(point => point.x);
+  const ys = points.map(point => point.y);
+  return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+}
+
+function tick(state) {
+  const now = performance.now();
+  const delta = Math.max(0, Math.min(1, (now - lastTick) / 1000));
+  lastTick = now;
+  stats.totalSeconds += delta;
+
+  if (state === 'good') {
+    stats.goodSeconds += delta;
+    badSince = null;
+  } else if (state === 'bad') {
+    stats.badSeconds += delta;
+    if (!badSince) badSince = Date.now();
+    maybeAlert();
+  } else {
+    stats.unknownSeconds += delta;
+    badSince = null;
+  }
+
+  $('sessionTime').textContent = formatTime(stats.totalSeconds);
+  if (appMode === 'personal') {
+    $('metricA').textContent = formatTime(stats.goodSeconds);
+    $('metricB').textContent = stats.alertCount;
+  }
+}
+
+function maybeAlert() {
+  const delay = Number(config.alertDelaySeconds || 8) * 1000;
+  if (badSince && Date.now() - badSince >= delay && Date.now() - lastAlertAt >= delay) {
+    stats.alertCount++;
+    lastAlertAt = Date.now();
+    if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+    speak(appMode === 'classroom'
+      ? 'มีนักเรียนบางส่วนควรปรับท่านั่งค่ะ'
+      : 'ลองปรับท่านั่งให้ตรงขึ้นอีกนิดนะ');
+  }
+}
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'th-TH';
+  speechSynthesis.speak(utterance);
+}
+
+function updateStatus(type, detail = '') {
+  const statusMap = {
+    setup: ['🧘', 'ตั้งค่าท่ามาตรฐาน', 'นั่งให้ถูกท่าแล้วกดบันทึก'],
+    good: ['😊', 'ท่านั่งดี', 'รักษาท่านี้ต่อไป'],
+    bad: ['😟', 'ควรปรับท่า', detail],
+    unknown: ['📷', 'ยังตรวจไม่ชัด', 'ให้เห็นศีรษะ ไหล่ และสะโพก'],
+    classReady: ['🏫', 'พร้อมตรวจห้องเรียน', 'จัดตำแหน่งกล้องให้เห็นผู้เรียนหลายคน'],
+    classGood: ['✅', 'ภาพรวมห้องดี', detail],
+    classBad: ['⚠️', 'มีผู้ควรปรับท่า', detail],
+    classUnknown: ['📷', 'ยังไม่พบผู้เรียน', 'ปรับมุมหรือระยะกล้อง']
+  };
+  const status = statusMap[type];
+  $('statusIcon').textContent = status[0];
+  $('statusTitle').textContent = status[1];
+  $('statusDesc').textContent = status[2] || '';
+}
+
+$('calibrateBtn').addEventListener('click', () => {
+  if (!latestPersonalMetrics || !latestPersonalMetrics.valid) {
+    toast('ยังตรวจจุดศีรษะ ไหล่ และสะโพกไม่ชัด กรุณาปรับกล้องก่อน');
+    return;
+  }
+  baseline = {
+    headHorizontal: latestPersonalMetrics.headHorizontal,
+    headHeight: latestPersonalMetrics.headHeight,
+    torsoLean: latestPersonalMetrics.torsoLean,
+    shoulderTilt: latestPersonalMetrics.shoulderTilt
+  };
+  toast('บันทึกท่ามาตรฐานแล้ว');
+  speak('พร้อมแล้ว เริ่มดูแลท่านั่งได้เลย');
+});
+
+$('switchCameraBtn').addEventListener('click', async () => {
+  facingMode = facingMode === 'user' ? 'environment' : 'user';
+  loading(true, 'กำลังสลับกล้อง...');
+  try {
+    await openCamera();
+    baseline = null;
+    latestPersonalMetrics = null;
+    toast('สลับกล้องแล้ว');
+  } catch (error) {
+    toast(cameraError(error));
+  } finally {
+    loading(false);
+  }
+});
+
+$('stopBtn').addEventListener('click', finishSession);
+$('backBtn').addEventListener('click', () => showScreen('setupScreen'));
+$('restartBtn').addEventListener('click', beginSession);
+
+async function finishSession() {
+  stopCamera();
+  loading(true, 'กำลังบันทึกผล...');
+
+  const ended = new Date();
+  const denominator = Math.max(
+    1,
+    appMode === 'classroom'
+      ? stats.personObservations
+      : stats.goodSeconds + stats.badSeconds
+  );
+  const score = Math.round(
+    ((appMode === 'classroom' ? stats.goodPersonObservations : stats.goodSeconds) / denominator) * 100
+  );
+
+  const mainIssue = Object.entries(stats.issueFrames).sort((a, b) => b[1] - a[1])[0];
+  const issueNames = {
+    forward: 'คอยื่นหรือก้มหน้า',
+    slouch: 'ลำตัวเอียงหรือค่อม',
+    shoulder: 'ไหล่เอียง'
+  };
+
+  const payload = {
+    ...user,
+    sessionId: window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+    totalSeconds: Math.round(stats.totalSeconds),
+    goodSeconds: Math.round(stats.goodSeconds),
+    badSeconds: Math.round(stats.badSeconds),
+    unknownSeconds: Math.round(stats.unknownSeconds),
+    score,
+    alertCount: stats.alertCount,
+    mainIssue: mainIssue && mainIssue[1] > 0 ? issueNames[mainIssue[0]] : 'ไม่พบปัญหาเด่น',
+    forwardHeadCount: stats.issueFrames.forward,
+    slouchCount: stats.issueFrames.slouch,
+    shoulderTiltCount: stats.issueFrames.shoulder,
+    noPoseCount: stats.noPoseCount,
+    averageDetected: stats.detectedFrames
+      ? Number((stats.detectedSum / stats.detectedFrames).toFixed(1))
+      : 0,
+    maxDetected: stats.maxDetected,
+    personObservations: stats.personObservations,
+    goodPersonObservations: stats.goodPersonObservations,
+    badPersonObservations: stats.badPersonObservations,
+    startedAt: startedAt ? startedAt.toISOString() : '',
+    endedAt: ended.toISOString(),
+    device: navigator.userAgent.slice(0, 200)
+  };
+
+  try {
+    await serverCall('saveSession', payload);
+    renderSummary(payload);
+    showScreen('summaryScreen');
+    await loadHistory();
+    toast('บันทึกผลลง Google Sheets แล้ว');
+  } catch (error) {
+    console.error(error);
+    renderSummary(payload);
+    showScreen('summaryScreen');
+    toast('แสดงผลได้ แต่บันทึกไม่สำเร็จ: ' + (error.message || error));
+  } finally {
+    loading(false);
+  }
+}
+
+function renderSummary(payload) {
+  const classroom = payload.appMode === 'classroom';
+  $('summaryTitle').textContent = classroom ? 'สรุปผลการตรวจห้องเรียน' : 'สรุปผลการตรวจส่วนบุคคล';
+  $('summaryName').textContent = classroom
+    ? `${payload.organization} · ${payload.className} · ผู้ควบคุม ${payload.name}`
+    : `${payload.name} · ${payload.activityMode}`;
+  $('finalScore').textContent = payload.score;
+  $('scoreCircle').style.background = `conic-gradient(var(--p) ${payload.score * 3.6}deg,#ede9f5 0)`;
+  $('finalMessage').textContent = payload.score >= 90
+    ? 'ยอดเยี่ยมมาก!'
+    : payload.score >= 75
+      ? 'ภาพรวมอยู่ในระดับดี'
+      : 'ควรปรับตำแหน่งกล้องและฝึกท่านั่งต่อเนื่อง';
+  $('sumTotal').textContent = formatMinutes(payload.totalSeconds);
+  $('sumGood').textContent = classroom ? payload.averageDetected + ' คน' : formatMinutes(payload.goodSeconds);
+  $('sumBad').textContent = classroom ? payload.maxDetected + ' คน' : formatMinutes(payload.badSeconds);
+  $('sumAlerts').textContent = classroom ? payload.badPersonObservations : payload.alertCount;
+  $('sumGoodLabel').textContent = classroom ? 'พบเฉลี่ย' : 'นั่งถูกท่า';
+  $('sumBadLabel').textContent = classroom ? 'พบสูงสุด' : 'ควรปรับท่า';
+  $('sumAlertLabel').textContent = classroom ? 'การตรวจพบที่ควรปรับ' : 'แจ้งเตือน';
+  $('summaryMainIssue').textContent = payload.mainIssue || 'ไม่พบปัญหาเด่น';
+  $('summaryStarted').textContent = payload.startedAt ? new Date(payload.startedAt).toLocaleString('th-TH') : '–';
+  $('summaryEnded').textContent = payload.endedAt ? new Date(payload.endedAt).toLocaleString('th-TH') : '–';
+}
+
+async function loadHistory() {
+  try {
+    const data = await serverCall('getDashboard', user.userId, appMode);
+    const rows = data.sessions || [];
+    $('history').innerHTML = '<h3>ประวัติล่าสุด</h3>' + rows.slice(0, 5).map(row => `
+      <div class="history-row">
+        <span>${new Date(row.SavedAt).toLocaleString('th-TH')}</span>
+        <b>${row.Score} คะแนน</b>
+        <span>${formatMinutes(row.TotalSeconds)}</span>
+        <span>${escapeHtml(row.MainIssue || '')}</span>
+      </div>
+    `).join('');
+
+    const labels = rows.slice(0, 10).reverse().map(row =>
+      new Date(row.SavedAt).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })
+    );
+    const scores = rows.slice(0, 10).reverse().map(row => Number(row.Score));
+
+    if (chart) chart.destroy();
+    chart = new Chart($('historyChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{ label: 'คะแนน', data: scores, tension: 0.35, fill: true }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { min: 0, max: 100 } },
+        plugins: { legend: { display: false } }
+      }
+    });
+  } catch (error) {
+    console.warn(error);
+  }
+}
+
+
+function openReportScreen() {
+  if (stream) {
+    toast('กรุณากด “สิ้นสุดและบันทึก” ก่อนเปิดรายงาน');
+    return;
+  }
+  const saved = JSON.parse(localStorage.getItem('smartsitUser') || '{}');
+  if (!$('reportUserId').value && (user.userId || saved.userId)) $('reportUserId').value = user.userId || saved.userId;
+  if (!$('reportOrganization').value && (user.organization || saved.organization)) $('reportOrganization').value = user.organization || saved.organization;
+  if (!$('reportClassName').value && (user.className || saved.className)) $('reportClassName').value = user.className || saved.className;
+  if (appMode) $('reportMode').value = appMode;
+  showScreen('reportScreen');
+  if ($('reportUserId').value.trim()) loadReport();
+}
+
+function resetReportFilters() {
+  $('reportMode').value = 'all';
+  $('reportOrganization').value = '';
+  $('reportClassName').value = '';
+  $('reportDateFrom').value = '';
+  $('reportDateTo').value = '';
+}
+
+async function loadReport() {
+  const filters = {
+    userId: $('reportUserId').value.trim(),
+    appMode: $('reportMode').value,
+    organization: $('reportOrganization').value.trim(),
+    className: $('reportClassName').value.trim(),
+    dateFrom: $('reportDateFrom').value,
+    dateTo: $('reportDateTo').value
+  };
+  if (!filters.userId) {
+    toast('กรุณากรอกรหัสผู้ใช้งานหรือรหัสครู');
+    $('reportUserId').focus();
+    return;
+  }
+  if (filters.dateFrom && filters.dateTo && filters.dateFrom > filters.dateTo) {
+    toast('วันที่เริ่มต้นต้องไม่มากกว่าวันที่สิ้นสุด');
+    return;
+  }
+
+  loading(true, 'กำลังโหลดรายงานผล...');
+  try {
+    const data = await serverCall('getReportData', filters);
+    reportRows = data.sessions || [];
+    renderReport(data.summary || {}, reportRows, filters.appMode);
+  } catch (error) {
+    console.error(error);
+    toast('โหลดรายงานไม่สำเร็จ: ' + (error.message || error));
+  } finally {
+    loading(false);
+  }
+}
+
+function renderReport(summary, rows, mode) {
+  $('reportSessions').textContent = Number(summary.sessionCount || 0).toLocaleString('th-TH');
+  $('reportAvgScore').textContent = Number(summary.averageScore || 0).toLocaleString('th-TH');
+  $('reportTotalTime').textContent = formatMinutes(summary.totalSeconds || 0);
+  $('reportGoodRate').textContent = Number(summary.goodRate || 0) + '%';
+  $('reportAttention').textContent = Number(summary.attentionCount || 0).toLocaleString('th-TH');
+  $('reportLatest').textContent = summary.latestSavedAt
+    ? new Date(summary.latestSavedAt).toLocaleDateString('th-TH', {day:'2-digit',month:'short',year:'numeric'})
+    : '–';
+  $('reportGoodLabel').textContent = mode === 'classroom' ? 'สัดส่วนนักเรียนท่าดี' : mode === 'personal' ? 'สัดส่วนเวลาท่าดี' : 'สัดส่วนผลท่าดี';
+  $('reportResultCount').textContent = `พบ ${rows.length.toLocaleString('th-TH')} รายการ`;
+
+  if (!rows.length) {
+    $('reportTableBody').innerHTML = '<tr><td colspan="10" class="empty-report">ไม่พบข้อมูลตามตัวกรองนี้</td></tr>';
+  } else {
+    $('reportTableBody').innerHTML = rows.map(row => {
+      const classroom = String(row.AppMode) === 'classroom';
+      const score = Number(row.Score || 0);
+      const scoreClass = score >= 85 ? 'score-high' : score >= 70 ? 'score-mid' : 'score-low';
+      const subject = classroom
+        ? `${escapeHtml(row.Organization || '–')}<br><span class="note">ผู้ควบคุม ${escapeHtml(row.Name || '–')}</span>`
+        : `${escapeHtml(row.Name || '–')}<br><span class="note">รหัส ${escapeHtml(row.UserID || '–')}</span>`;
+      const context = classroom ? escapeHtml(row.ClassName || '–') : escapeHtml(row.ActivityMode || '–');
+      const good = classroom
+        ? `${Number(row.GoodPersonObservations || 0).toLocaleString('th-TH')} ครั้งตรวจพบ`
+        : formatMinutes(row.GoodSeconds || 0);
+      const bad = classroom
+        ? `${Number(row.BadPersonObservations || 0).toLocaleString('th-TH')} ครั้งตรวจพบ`
+        : formatMinutes(row.BadSeconds || 0);
+      const attention = classroom
+        ? Number(row.BadPersonObservations || 0).toLocaleString('th-TH')
+        : Number(row.AlertCount || 0).toLocaleString('th-TH');
+      const details = classroom
+        ? `พบเฉลี่ย ${Number(row.AverageDetected || 0).toFixed(1)} คน · สูงสุด ${Number(row.MaxDetected || 0)} คน`
+        : escapeHtml(row.MainIssue || 'ไม่พบปัญหาเด่น');
+      return `<tr>
+        <td>${formatDateTime(row.SavedAt)}</td>
+        <td><span class="mode-badge ${classroom ? 'mode-classroom' : 'mode-personal'}">${classroom ? 'ห้องเรียน' : 'ส่วนบุคคล'}</span></td>
+        <td>${subject}</td><td>${context}</td><td>${formatMinutes(row.TotalSeconds || 0)}</td>
+        <td><span class="score-badge ${scoreClass}">${score}</span></td><td>${good}</td><td>${bad}</td><td>${attention}</td><td>${details}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  renderReportCharts(rows, summary, mode);
+}
+
+function renderReportCharts(rows, summary, mode) {
+  const chronological = rows.slice().reverse();
+  const labels = chronological.map(row => new Date(row.SavedAt).toLocaleDateString('th-TH', {day:'2-digit',month:'short'}));
+  const scores = chronological.map(row => Number(row.Score || 0));
+  if (reportScoreChart) reportScoreChart.destroy();
+  reportScoreChart = new Chart($('reportScoreChart'), {
+    type:'line',
+    data:{labels,datasets:[{label:'คะแนน',data:scores,tension:.35,fill:true}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:100}},plugins:{legend:{display:false}}}
+  });
+
+  let statusLabels, statusData;
+  if (mode === 'personal') {
+    statusLabels = ['เวลาท่าดี','เวลาควรปรับ','ตรวจไม่ชัด'];
+    statusData = [Number(summary.goodUnits || 0),Number(summary.badUnits || 0),Number(summary.unknownUnits || 0)];
+    $('reportStatusTitle').textContent = 'สัดส่วนเวลาท่านั่ง';
+    $('reportStatusDesc').textContent = 'รวมเวลาท่าดี ท่าที่ควรปรับ และช่วงตรวจไม่ชัด';
+  } else if (mode === 'classroom') {
+    statusLabels = ['นักเรียนท่าดี','นักเรียนควรปรับ'];
+    statusData = [Number(summary.goodUnits || 0),Number(summary.badUnits || 0)];
+    $('reportStatusTitle').textContent = 'สัดส่วนผลตรวจในห้องเรียน';
+    $('reportStatusDesc').textContent = 'รวมการตรวจพบของนักเรียนหลายคนตลอดช่วงทดลอง';
+  } else {
+    statusLabels = ['คะแนนตั้งแต่ 75','คะแนนต่ำกว่า 75'];
+    statusData = [rows.filter(row => Number(row.Score || 0) >= 75).length,rows.filter(row => Number(row.Score || 0) < 75).length];
+    $('reportStatusTitle').textContent = 'ระดับผลการตรวจแต่ละครั้ง';
+    $('reportStatusDesc').textContent = 'เปรียบเทียบจำนวนครั้งที่ได้คะแนนตั้งแต่ 75 กับต่ำกว่า 75';
+  }
+  if (reportStatusChart) reportStatusChart.destroy();
+  reportStatusChart = new Chart($('reportStatusChart'), {
+    type:'doughnut',data:{labels:statusLabels,datasets:[{data:statusData}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}
+  });
+}
+
+function exportReportCsv() {
+  if (!reportRows.length) { toast('ยังไม่มีข้อมูลสำหรับส่งออก'); return; }
+  const headers = ['วันที่เวลา','โหมด','รหัส','ชื่อ','อายุ','กลุ่มผู้ใช้','กิจกรรม','โรงเรียน/สถานที่','ชั้น/ห้อง','เวลารวม(วินาที)','ท่าดี(วินาที)','ควรปรับ(วินาที)','คะแนน','แจ้งเตือน','ปัญหาหลัก','พบเฉลี่ย(คน)','พบสูงสุด(คน)','ตรวจพบท่าดี','ตรวจพบควรปรับ'];
+  const lines = [headers].concat(reportRows.map(row => [
+    formatDateTime(row.SavedAt),row.AppMode === 'classroom' ? 'ห้องเรียน' : 'ส่วนบุคคล',row.UserID,row.Name,row.Age,row.Role,row.ActivityMode,row.Organization,row.ClassName,row.TotalSeconds,row.GoodSeconds,row.BadSeconds,row.Score,row.AlertCount,row.MainIssue,row.AverageDetected,row.MaxDetected,row.GoodPersonObservations,row.BadPersonObservations
+  ])).map(values => values.map(csvCell).join(','));
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `SmartSit_Report_${$('reportUserId').value.trim()}_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+}
+
+function csvCell(value) {
+  let text = String(value == null ? '' : value);
+  if (/^[=+\-@]/.test(text)) text = "'" + text;
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+function formatDateTime(value) {
+  const date = new Date(value);
+  return isNaN(date.getTime()) ? '–' : date.toLocaleString('th-TH');
+}
+
+function formatTime(seconds) {
+  const rounded = Math.max(0, Math.round(seconds));
+  return String(Math.floor(rounded / 60)).padStart(2, '0') + ':' + String(rounded % 60).padStart(2, '0');
+}
+
+function formatMinutes(seconds) {
+  return (Number(seconds || 0) / 60).toFixed(1) + ' นาที';
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>'"]/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  })[character]);
+}
+
+window.addEventListener('beforeunload', stopCamera);
+init();
+
+</script></body></html>
